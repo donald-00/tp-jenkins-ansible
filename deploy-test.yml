@@ -1,0 +1,34 @@
+- hosts: test
+  become: yes
+  tasks:
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Pull todolist image
+      docker_image:
+        name: smartsof/todo-app:latest   # ton image Docker Hub
+        source: pull                        # ← CORRECTION
+
+    - name: Run todolist test
+      docker_container:
+        name: todolist-test
+        image: smartsof/todo-app:latest
+        state: started
+        ports:
+          - "80:8000"
+        restart_policy: always
+    
+    - name: Add vagrant to docker group
+      user:
+        name: vagrant
+        groups: docker
+        append: yes
+
+    - name: Restart Docker service
+      systemd:
+        name: docker
+        state: restarted
+        daemon_reload: yes

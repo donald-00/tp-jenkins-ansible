@@ -1,0 +1,34 @@
+- hosts: prod
+  become: yes
+  tasks:
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+        update_cache: yes
+
+    - name: Add vagrant to docker group
+      user:
+        name: vagrant
+        groups: docker
+        append: yes
+
+    - name: Restart Docker service
+      systemd:
+        name: docker
+        state: restarted
+        daemon_reload: yes
+
+    - name: Pull todolist image
+      docker_image:
+        name: smartsof/todo-app:latest  # ← TON image exacte
+        source: pull
+
+    - name: Run todolist prod
+      docker_container:
+        name: todolist-prod
+        image: smartsof/todo-app:latest
+        state: started
+        ports:
+          - "80:8000"
+        restart_policy: always
